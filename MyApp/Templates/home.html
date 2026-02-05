@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}דף הבית{% endblock %}
+
+{% block content %}
+<div class="home-container">
+    <h1>ברוכים הבאים למערכת ניהול המשימות</h1>
+    <p>ניהול משימות צוות בצורה יעילה ומסודרת.</p>
+
+    {% if not user.is_authenticated %}
+        <div class="action-area">
+            <a href="{% url 'login' %}" class="btn-primary">התחבר למערכת</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

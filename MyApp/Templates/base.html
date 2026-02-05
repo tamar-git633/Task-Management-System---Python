@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}מערכת ניהול משימות{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'MyApp/css/style.css' %}">
+</head>
+<body class="site-wrapper">
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{% url 'home' %}" class="nav-logo">ניהול משימות</a>
+            <ul class="nav-links">
+                <li><a href="{% url 'home' %}">דף הבית</a></li>
+
+                {% if user.is_authenticated %}
+                    <li><a href="{% url 'tasks' %}">רשימת משימות</a></li>
+                    <li>
+                        <form action="{% url 'logout' %}" method="post" class="logout-form" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="logout-button">התנתק ({{ user.username }})</button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li><a href="{% url 'register' %}">רישום עובד</a></li>
+                    <li><a href="{% url 'login' %}" class="login-link">התחברות</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+
+
+    <main class="main-content">
+        <div class="content-card">
+            {% block content %}
+            {% endblock %}
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 מערכת ניהול משימות צוותית</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}רישום עובד חדש{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="form-card">
+        <h2 class="form-title">רישום עובד חדש</h2>
+        <p class="form-subtitle">מלא את הפרטים כדי להצטרף למערכת</p>
+
+        <form method="post" class="styled-form">
+            {% csrf_token %}
+            <div class="form-fields">
+                {{ form.as_p }}
+            </div>
+            <button type="submit" class="btn-submit">שלח רישום</button>
+        </form>
+
+        <div class="form-footer">
+            <span>כבר יש לך חשבון?</span>
+            <a href="{% url 'login' %}">התחבר כאן</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

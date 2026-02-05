@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+    <div class="tasks-wrapper">
+
+        {% if is_admin %}
+            <div class="admin-section">
+                <h3>הוספת משימה חדשה</h3>
+                <form method="post" action="{% if task %}{% url 'update_task' task.id %}{% else %}{% url 'tasks' %}{% endif %}">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn-primary">
+                        {% if task %}שמור שינויים{% else %}צור משימה{% endif %}
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+
+        <div class="filters-container">
+            <div class="filter-group">
+                <label>סנן לפי סטטוס:</label>
+                <select onchange="window.location.href='/status/' + this.value + '/'">
+                    <option value="ALL" {% if current_status == 'ALL' or not current_status %}selected{% endif %}>הכל</option>
+                    <option value="NEW" {% if current_status == 'NEW' %}selected{% endif %}>חדש</option>
+                    <option value="PROGRESS" {% if current_status == 'PROGRESS' %}selected{% endif %}>בתהליך</option>
+                    <option value="DONE" {% if current_status == 'DONE' %}selected{% endif %}>הושלם</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>סנן לפי עובד:</label>
+                <select onchange="window.location.href='/worker/' + this.value + '/'">
+                    <option value="ALL">בחר עובד...</option>
+                    <option value="unassigned" {% if current_worker == 'unassigned' %}selected{% endif %}>ללא שיוך</option>
+                    {% for member in team_members %}
+                        <option value="{{ member.id }}" {% if current_worker == member.id|stringformat:"s" %}selected{% endif %}>
+                            {{ member.first_name }} {{ member.last_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <table class="tasks-table">
+            <thead>
+                <tr>
+                    <th>שם המשימה</th>
+                    <th>תיאור</th>
+                    <th>סטטוס</th>
+                    <th>מבצע</th>
+                    <th>תאריך יעד</th>
+                    <th>פעולות</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for task in tasks %}
+                <tr>
+                    <td>{{ task.title }}</td>
+                    <td>{{ task.description }}</td>
+                    <td>
+                        <span class="status-label status-{{ task.status|lower }}">
+                            {% if task.status == "NEW" %}חדש
+                            {% elif task.status == "PROGRESS" %}בתהליך
+                            {% else %}הושלם{% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        {% if task.person %}
+                            {{ task.person.first_name }} {{ task.person.last_name }}
+                        {% else %}
+                            <em>טרם שויך</em>
+                        {% endif %}
+                    </td>
+                    <td>{{ task.finalDate|date:"d/m/Y" }}</td>
+                    <td>
+                        {% if not task.person and not is_admin %}
+                            <form method="POST" action="{% url 'claim_task' task.id %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-claim">שייך אלי</button>
+                            </form>
+                        {% endif %}
+
+                        {% if task.status == 'PROGRESS' and task.person.user == request.user %}
+                            <form method="POST" action="{% url 'update_status' 'DONE' task.id %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-done">סמן כבוצע</button>
+                            </form>
+                        {% endif %}
+
+                        {% if is_admin %}
+                            <a href="{% url 'update_task' task.id %}" class="btn-edit">ערוך</a>
+                            <form action="{% url 'delete_task' task.id %}" method="post" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-delete" onclick="return confirm('האם אתה בטוח שברצונך למחוק משימה זו?')">מחק</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">אין משימות להצגה.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}התחברות למערכת{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+    <div class="login-header">
+        <h2>כניסה למערכת</h2>
+        <p>נא להזין פרטי זיהוי כדי להמשיך</p>
+    </div>
+
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="id_username">שם משתמש (תעודת זהות):</label>
+            <input type="text" name="username" id="id_username" required>
+        </div>
+
+        <div class="form-group">
+            <label for="id_password">סיסמה:</label>
+            <input type="password" name="password" id="id_password" required>
+        </div>
+
+        <button type="submit" class="btn-primary full-width">התחברות</button>
+    </form>
+
+    <div class="form-footer">
+        <p>אין לך חשבון? <a href="{% url 'register' %}">הירשם כאן</a></p>
+    </div>
+</div>
+{% endblock %}
